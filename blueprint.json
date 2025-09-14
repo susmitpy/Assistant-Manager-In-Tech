@@ -1,0 +1,1914 @@
+{
+    "name": "primary",
+    "flow": [
+        {
+            "id": 59,
+            "module": "microsoft-email:listMessages",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563339
+            },
+            "mapper": {
+                "limit": "200",
+                "folder": "/AQMkADAwATMwMAItNzEwOC00NWU4LTAwAi0wMAoALgAAA9IiSZU_I5lNoGSmjFaB6oQBAFoe0cmdM99IhcySn8z3d7MAAAIBDAAAAA==",
+                "search": "Cc:susmit.dev@outlook.com AND (received:09/14/2025 OR received:09/13/2025 OR received:09/12/2025)",
+                "orderby": "receivedDateTime asc"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "folder": {
+                            "mode": "chose",
+                            "path": [
+                                "Inbox"
+                            ]
+                        },
+                        "orderby": {
+                            "mode": "chose",
+                            "label": "Received Date Time - Ascending"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "azure"
+                            },
+                            "label": "DataShaw (Susmit Vengurlekar <susmit.dev@outlook.com>)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:azure",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "folder",
+                        "type": "folder",
+                        "label": "Mail Folder"
+                    },
+                    {
+                        "name": "search",
+                        "type": "text",
+                        "label": "Search"
+                    },
+                    {
+                        "name": "orderby",
+                        "type": "select",
+                        "label": "Order by",
+                        "validate": {
+                            "enum": [
+                                "subject asc",
+                                "subject desc",
+                                "createdDateTime asc",
+                                "createdDateTime desc",
+                                "lastModifiedDateTime asc",
+                                "lastModifiedDateTime desc",
+                                "receivedDateTime asc",
+                                "receivedDateTime desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 68,
+            "module": "regexp:HTMLToText",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "html": "{{59.body.content}}",
+                "newline": "lf",
+                "uppercaseHeadings": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "newline": {
+                            "label": "LF (\\n) - Unix/Mac OS X"
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "html",
+                        "type": "text",
+                        "label": "HTML"
+                    },
+                    {
+                        "name": "newline",
+                        "type": "select",
+                        "label": "Line break",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "lf",
+                                "crlf",
+                                "cr"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "uppercaseHeadings",
+                        "type": "boolean",
+                        "label": "Uppercase headings",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 67,
+            "module": "google-sheets:addMultipleRows",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563268
+            },
+            "mapper": {
+                "rows": [
+                    {
+                        "values": [
+                            "{{59.createdDateTime}}",
+                            "{{59.from.emailAddress.address}}",
+                            "{{59.subject}}",
+                            "{{68.text}}"
+                        ]
+                    }
+                ],
+                "sheetId": "Mail Log",
+                "spreadsheetId": "1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA",
+                "tableFirstRow": "A1:Z1",
+                "insertDataOption": "INSERT_ROWS",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "rows": {
+                            "mode": "chose",
+                            "items": [
+                                {
+                                    "values": {
+                                        "mode": "chose",
+                                        "items": [
+                                            null,
+                                            null,
+                                            null,
+                                            null
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        "sheetId": {
+                            "mode": "chose",
+                            "label": "Mail Log"
+                        },
+                        "spreadsheetId": {
+                            "rpcSearch": {
+                                "label": "DataShaw",
+                                "value": "1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA"
+                            }
+                        },
+                        "tableFirstRow": {
+                            "label": "A-Z"
+                        },
+                        "insertDataOption": {
+                            "mode": "chose",
+                            "label": "Insert rows"
+                        },
+                        "valueInputOption": {
+                            "mode": "chose",
+                            "label": "User entered"
+                        },
+                        "insertUnformatted": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "DataShaw (susmit.vengurlekar.tech@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "spreadsheetId",
+                        "type": "text",
+                        "label": "Spreadsheet ID",
+                        "required": true
+                    },
+                    {
+                        "name": "insertUnformatted",
+                        "type": "boolean",
+                        "label": "Unformatted",
+                        "required": true
+                    },
+                    {
+                        "name": "valueInputOption",
+                        "type": "select",
+                        "label": "Value input option"
+                    },
+                    {
+                        "name": "insertDataOption",
+                        "type": "select",
+                        "label": "Insert data option"
+                    },
+                    {
+                        "type": "hidden"
+                    },
+                    {
+                        "mode": "edit",
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "tableFirstRow",
+                        "type": "select",
+                        "label": "Column range",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "A1:Z1",
+                                "A1:BZ1",
+                                "A1:CZ1",
+                                "A1:DZ1",
+                                "A1:MZ1",
+                                "A1:ZZ1"
+                            ]
+                        }
+                    },
+                    {
+                        "mode": "edit",
+                        "name": "rows",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "values",
+                                    "spec": {
+                                        "type": "text",
+                                        "label": "Column"
+                                    },
+                                    "type": "array",
+                                    "label": "Values",
+                                    "labels": {
+                                        "add": "Add value"
+                                    }
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Row"
+                        },
+                        "type": "array",
+                        "label": "Rows"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 78,
+            "module": "builtin:BasicAggregator",
+            "version": 1,
+            "parameters": {
+                "feeder": 59
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0
+                },
+                "restore": {
+                    "extra": {
+                        "feeder": {
+                            "label": "Microsoft 365 Email (Outlook) - Search Messages [59]"
+                        },
+                        "target": {
+                            "label": "Custom"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": 29,
+            "module": "slack:SearchMessages",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 11563354
+            },
+            "mapper": {
+                "sort": "timestamp",
+                "limit": "15",
+                "query": "in:daily-standup-updates\nafter:{{formatDate(addDays(setDay(now; 2); -8); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}\nbefore:{{formatDate(setDay(now; 2); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}\n",
+                "sort_dir": "asc"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1200,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "sort": {
+                            "mode": "chose",
+                            "label": "Timestamp"
+                        },
+                        "sort_dir": {
+                            "mode": "chose",
+                            "label": "Ascending"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "slack2"
+                            },
+                            "label": "DataShaw (datashaw.slack.com - susmit.vengurlekar.te)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:slack2",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "query",
+                        "type": "text",
+                        "label": "Query",
+                        "required": true
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit",
+                        "required": true
+                    },
+                    {
+                        "name": "sort",
+                        "type": "select",
+                        "label": "Sort by",
+                        "validate": {
+                            "enum": [
+                                "score",
+                                "timestamp"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort_dir",
+                        "type": "select",
+                        "label": "Direction",
+                        "validate": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": 30,
+            "module": "google-sheets:addMultipleRows",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563268
+            },
+            "mapper": {
+                "rows": [
+                    {
+                        "values": [
+                            "{{29.ts}}",
+                            "{{29.user}}",
+                            "{{29.text}}",
+                            "{{29.permalink}}"
+                        ]
+                    }
+                ],
+                "sheetId": "daily-standup-updates",
+                "spreadsheetId": "1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA",
+                "tableFirstRow": "A1:Z1",
+                "insertDataOption": "INSERT_ROWS",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1500,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "rows": {
+                            "mode": "chose",
+                            "items": [
+                                {
+                                    "values": {
+                                        "mode": "chose",
+                                        "items": [
+                                            null,
+                                            null,
+                                            null,
+                                            null
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        "sheetId": {
+                            "mode": "chose",
+                            "label": "daily-standup-updates"
+                        },
+                        "spreadsheetId": {
+                            "rpcSearch": {
+                                "label": "DataShaw",
+                                "value": "1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA"
+                            }
+                        },
+                        "tableFirstRow": {
+                            "label": "A-Z"
+                        },
+                        "insertDataOption": {
+                            "mode": "chose",
+                            "label": "Insert rows"
+                        },
+                        "valueInputOption": {
+                            "mode": "chose",
+                            "label": "User entered"
+                        },
+                        "insertUnformatted": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "DataShaw (susmit.vengurlekar.tech@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "spreadsheetId",
+                        "type": "text",
+                        "label": "Spreadsheet ID",
+                        "required": true
+                    },
+                    {
+                        "name": "insertUnformatted",
+                        "type": "boolean",
+                        "label": "Unformatted",
+                        "required": true
+                    },
+                    {
+                        "name": "valueInputOption",
+                        "type": "select",
+                        "label": "Value input option"
+                    },
+                    {
+                        "name": "insertDataOption",
+                        "type": "select",
+                        "label": "Insert data option"
+                    },
+                    {
+                        "type": "hidden"
+                    },
+                    {
+                        "mode": "edit",
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "tableFirstRow",
+                        "type": "select",
+                        "label": "Column range",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "A1:Z1",
+                                "A1:BZ1",
+                                "A1:CZ1",
+                                "A1:DZ1",
+                                "A1:MZ1",
+                                "A1:ZZ1"
+                            ]
+                        }
+                    },
+                    {
+                        "mode": "edit",
+                        "name": "rows",
+                        "spec": {
+                            "name": "value",
+                            "spec": [
+                                {
+                                    "name": "values",
+                                    "spec": {
+                                        "type": "text",
+                                        "label": "Column"
+                                    },
+                                    "type": "array",
+                                    "label": "Values",
+                                    "labels": {
+                                        "add": "Add value"
+                                    }
+                                }
+                            ],
+                            "type": "collection",
+                            "label": "Row"
+                        },
+                        "type": "array",
+                        "label": "Rows"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 15,
+            "module": "google-sheets:filterRowsAdvanced",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563268
+            },
+            "mapper": {
+                "tq": "select * where E = '{{formatDate(setDay(addDays(now; -7); 2); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}'",
+                "from": "drive",
+                "select": "list",
+                "sheetId": 860998507,
+                "spreadsheetId": "/1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1800,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "label": "My Drive"
+                        },
+                        "select": {
+                            "label": "Search by path"
+                        },
+                        "sheetId": {
+                            "label": "daily-standup-updates"
+                        },
+                        "spreadsheetId": {
+                            "path": [
+                                "DataShaw"
+                            ]
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "DataShaw (susmit.vengurlekar.tech@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "select",
+                        "type": "select",
+                        "label": "Search Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "list",
+                                "fromAll",
+                                "map"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tq",
+                        "type": "text",
+                        "label": "Query",
+                        "required": true
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    },
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "Drive",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "spreadsheetId",
+                        "type": "file",
+                        "label": "Spreadsheet ID",
+                        "required": true
+                    },
+                    {
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet ID",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "__IMTLENGTH__",
+                        "type": "uinteger",
+                        "label": "Total number of bundles"
+                    },
+                    {
+                        "name": "__IMTINDEX__",
+                        "type": "uinteger",
+                        "label": "Bundle order position"
+                    },
+                    {
+                        "name": "0",
+                        "type": "number",
+                        "label": "Timestamp (A)"
+                    },
+                    {
+                        "name": "1",
+                        "type": "text",
+                        "label": "User (B)"
+                    },
+                    {
+                        "name": "2",
+                        "type": "text",
+                        "label": "Text (C)"
+                    },
+                    {
+                        "name": "3",
+                        "type": "text",
+                        "label": "Perma Link (D)"
+                    },
+                    {
+                        "name": "4",
+                        "type": "text",
+                        "label": "Week Start (E)"
+                    },
+                    {
+                        "name": "5",
+                        "type": "text",
+                        "label": "Date (F)"
+                    },
+                    {
+                        "name": "6",
+                        "type": "text",
+                        "label": "Name (G)"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 23,
+            "module": "builtin:BasicAggregator",
+            "version": 1,
+            "parameters": {
+                "feeder": 15
+            },
+            "mapper": {
+                "2": "{{15.`2`}}",
+                "5": "{{15.`5`}}",
+                "6": "{{15.`6`}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 2100,
+                    "y": 0
+                },
+                "restore": {
+                    "extra": {
+                        "feeder": {
+                            "label": "Google Sheets - Search Rows (Advanced) [15]"
+                        },
+                        "target": {
+                            "label": "Custom"
+                        }
+                    },
+                    "expect": {
+                        "__IMTTARGET__": {
+                            "nested": {
+                                "type": {
+                                    "mode": "chose",
+                                    "label": "Text"
+                                }
+                            }
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "__IMTTARGET__",
+                        "spec": [
+                            {
+                                "name": "type",
+                                "type": "select",
+                                "label": "Message Type",
+                                "validate": {
+                                    "enum": [
+                                        "text",
+                                        "file"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "text",
+                                "type": "text",
+                                "label": "Text"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Messages: Parts"
+                    }
+                ],
+                "advanced": true
+            }
+        },
+        {
+            "id": 45,
+            "module": "regexp:Parser",
+            "version": 1,
+            "parameters": {
+                "global": true,
+                "pattern": "task/(\\d+)",
+                "multiline": false,
+                "sensitive": true,
+                "singleline": false,
+                "continueWhenNoRes": false,
+                "ignoreInfiniteLoopsWhenGlobal": false
+            },
+            "mapper": {
+                "text": "{{23.array}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 2400,
+                    "y": 0
+                },
+                "restore": {},
+                "parameters": [
+                    {
+                        "name": "pattern",
+                        "type": "text",
+                        "label": "Pattern",
+                        "required": true
+                    },
+                    {
+                        "name": "global",
+                        "type": "boolean",
+                        "label": "Global match",
+                        "required": true
+                    },
+                    {
+                        "name": "sensitive",
+                        "type": "boolean",
+                        "label": "Case sensitive",
+                        "required": true
+                    },
+                    {
+                        "name": "multiline",
+                        "type": "boolean",
+                        "label": "Multiline",
+                        "required": true
+                    },
+                    {
+                        "name": "singleline",
+                        "type": "boolean",
+                        "label": "Singleline",
+                        "required": true
+                    },
+                    {
+                        "name": "continueWhenNoRes",
+                        "type": "boolean",
+                        "label": "Continue the execution of the route even if the module finds no matches",
+                        "required": true
+                    },
+                    {
+                        "name": "ignoreInfiniteLoopsWhenGlobal",
+                        "type": "boolean",
+                        "label": "Ignore errors when there is an infinite search loop",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "text",
+                        "type": "text",
+                        "label": "Text"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "$1",
+                        "type": "text",
+                        "label": "$1"
+                    },
+                    {
+                        "name": "i",
+                        "type": "uinteger",
+                        "label": "i"
+                    },
+                    {
+                        "name": "__IMTMATCH__",
+                        "type": "any",
+                        "label": "Fallback Match"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 46,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "array": "{{45.`$1`}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 2700,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "array": {
+                            "mode": "edit"
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "mode": "edit",
+                        "name": "array",
+                        "spec": [],
+                        "type": "array",
+                        "label": "Array"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 40,
+            "module": "asana:GetTask",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563365
+            },
+            "mapper": {
+                "task_gid": "{{46.value}}",
+                "selectOrMap": "map"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 3000,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "selectOrMap": {
+                            "label": "Enter manually"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "asana"
+                            },
+                            "label": "DataShaw"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:asana",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "selectOrMap",
+                        "type": "select",
+                        "label": "Enter a Task ID",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "map",
+                                "select"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "task_gid",
+                        "type": "text",
+                        "label": "Task ID",
+                        "required": true
+                    }
+                ]
+            }
+        },
+        {
+            "id": 54,
+            "module": "util:TextAggregator",
+            "version": 1,
+            "parameters": {
+                "feeder": 45,
+                "rowSeparator": ""
+            },
+            "mapper": {
+                "value": "<task>\nTask Name - {{40.name}}\nTask ID - {{40.gid}}\nAssignee Name - {{40.assignee.name}}\nCompleted - {{40.completed}}\nNotes - {{40.notes}}\nParent Task ID - {{40.parent.gid}}\nParent Task Name - {{40.parent.name}}\n</task>\n"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 3300,
+                    "y": 0
+                },
+                "restore": {
+                    "extra": {
+                        "feeder": {
+                            "label": "Text parser - Match pattern [45]"
+                        }
+                    },
+                    "parameters": {
+                        "rowSeparator": {
+                            "label": "Empty"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "rowSeparator",
+                        "type": "select",
+                        "label": "Row separator",
+                        "validate": {
+                            "enum": [
+                                "\n",
+                                "\t",
+                                "other"
+                            ]
+                        }
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "value",
+                        "type": "text",
+                        "label": "Text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 74,
+            "module": "google-sheets:filterRows",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563268
+            },
+            "mapper": {
+                "from": "drive",
+                "filter": [
+                    [
+                        {
+                            "a": "F",
+                            "b": "{{formatDate(setDay(addDays(now; -7); 2); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}",
+                            "o": "text:equal"
+                        }
+                    ]
+                ],
+                "sheetId": "Mail Log",
+                "sortOrder": "asc",
+                "spreadsheetId": "1vuhW_rF-67ufC0yBXIsWPHPIwNA_ITZWB6Pgk4wfWKA",
+                "tableFirstRow": "A1:Z1",
+                "includesHeaders": true,
+                "valueRenderOption": "FORMATTED_VALUE",
+                "dateTimeRenderOption": "FORMATTED_STRING"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 3600,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "label": "Select from My Drive"
+                        },
+                        "orderBy": {
+                            "mode": "chose"
+                        },
+                        "sheetId": {
+                            "mode": "chose",
+                            "label": "Mail Log"
+                        },
+                        "sortOrder": {
+                            "mode": "chose",
+                            "label": "Ascending"
+                        },
+                        "spreadsheetId": {
+                            "mode": "chose",
+                            "label": "DataShaw"
+                        },
+                        "tableFirstRow": {
+                            "label": "A-Z"
+                        },
+                        "includesHeaders": {
+                            "mode": "chose",
+                            "label": "Yes"
+                        },
+                        "valueRenderOption": {
+                            "mode": "chose",
+                            "label": "Formatted value"
+                        },
+                        "dateTimeRenderOption": {
+                            "mode": "chose",
+                            "label": "Formatted string"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "DataShaw (susmit.vengurlekar.tech@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "Search Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "valueRenderOption",
+                        "type": "select",
+                        "label": "Value render option",
+                        "validate": {
+                            "enum": [
+                                "FORMATTED_VALUE",
+                                "UNFORMATTED_VALUE",
+                                "FORMULA"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "dateTimeRenderOption",
+                        "type": "select",
+                        "label": "Date and time render option",
+                        "validate": {
+                            "enum": [
+                                "SERIAL_NUMBER",
+                                "FORMATTED_STRING"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    },
+                    {
+                        "name": "spreadsheetId",
+                        "type": "select",
+                        "label": "Spreadsheet ID",
+                        "required": true
+                    },
+                    {
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "includesHeaders",
+                        "type": "select",
+                        "label": "Table contains headers",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                true,
+                                false
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tableFirstRow",
+                        "type": "select",
+                        "label": "Column range",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "A1:Z1",
+                                "A1:BZ1",
+                                "A1:CZ1",
+                                "A1:DZ1",
+                                "A1:MZ1",
+                                "A1:ZZ1",
+                                "A1:AZZ1",
+                                "A1:BZZ1",
+                                "A1:CZZ1",
+                                "A1:DZZ1",
+                                "A1:MZZ1",
+                                "A1:ZZZ1"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "type": "filter",
+                        "label": "Filter",
+                        "options": "rpc://google-sheets/2/rpcGetFilterKeys?includesHeaders=true"
+                    },
+                    {
+                        "name": "orderBy",
+                        "type": "select",
+                        "label": "Order by"
+                    },
+                    {
+                        "name": "sortOrder",
+                        "type": "select",
+                        "label": "Sort order",
+                        "validate": {
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "__IMTLENGTH__",
+                        "type": "uinteger",
+                        "label": "Total number of bundles"
+                    },
+                    {
+                        "name": "__IMTINDEX__",
+                        "type": "uinteger",
+                        "label": "Bundle order position"
+                    },
+                    {
+                        "name": "__ROW_NUMBER__",
+                        "type": "number",
+                        "label": "Row number"
+                    },
+                    {
+                        "name": "__SPREADSHEET_ID__",
+                        "type": "text",
+                        "label": "Spreadsheet ID"
+                    },
+                    {
+                        "name": "__SHEET__",
+                        "type": "text",
+                        "label": "Sheet"
+                    },
+                    {
+                        "name": "0",
+                        "type": "text",
+                        "label": "Timestamp (A)"
+                    },
+                    {
+                        "name": "1",
+                        "type": "text",
+                        "label": "From (B)"
+                    },
+                    {
+                        "name": "2",
+                        "type": "text",
+                        "label": "Subject (C)"
+                    },
+                    {
+                        "name": "3",
+                        "type": "text",
+                        "label": "Body Text (D)"
+                    },
+                    {
+                        "name": "4",
+                        "type": "text",
+                        "label": "Date (E)"
+                    },
+                    {
+                        "name": "5",
+                        "type": "text",
+                        "label": "Week Start (F)"
+                    },
+                    {
+                        "name": "6",
+                        "type": "text",
+                        "label": "(G)"
+                    },
+                    {
+                        "name": "7",
+                        "type": "text",
+                        "label": "(H)"
+                    },
+                    {
+                        "name": "8",
+                        "type": "text",
+                        "label": "(I)"
+                    },
+                    {
+                        "name": "9",
+                        "type": "text",
+                        "label": "(J)"
+                    },
+                    {
+                        "name": "10",
+                        "type": "text",
+                        "label": "(K)"
+                    },
+                    {
+                        "name": "11",
+                        "type": "text",
+                        "label": "(L)"
+                    },
+                    {
+                        "name": "12",
+                        "type": "text",
+                        "label": "(M)"
+                    },
+                    {
+                        "name": "13",
+                        "type": "text",
+                        "label": "(N)"
+                    },
+                    {
+                        "name": "14",
+                        "type": "text",
+                        "label": "(O)"
+                    },
+                    {
+                        "name": "15",
+                        "type": "text",
+                        "label": "(P)"
+                    },
+                    {
+                        "name": "16",
+                        "type": "text",
+                        "label": "(Q)"
+                    },
+                    {
+                        "name": "17",
+                        "type": "text",
+                        "label": "(R)"
+                    },
+                    {
+                        "name": "18",
+                        "type": "text",
+                        "label": "(S)"
+                    },
+                    {
+                        "name": "19",
+                        "type": "text",
+                        "label": "(T)"
+                    },
+                    {
+                        "name": "20",
+                        "type": "text",
+                        "label": "(U)"
+                    },
+                    {
+                        "name": "21",
+                        "type": "text",
+                        "label": "(V)"
+                    },
+                    {
+                        "name": "22",
+                        "type": "text",
+                        "label": "(W)"
+                    },
+                    {
+                        "name": "23",
+                        "type": "text",
+                        "label": "(X)"
+                    },
+                    {
+                        "name": "24",
+                        "type": "text",
+                        "label": "(Y)"
+                    },
+                    {
+                        "name": "25",
+                        "type": "text",
+                        "label": "(Z)"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 75,
+            "module": "util:TextAggregator",
+            "version": 1,
+            "parameters": {
+                "feeder": 74,
+                "rowSeparator": ""
+            },
+            "mapper": {
+                "value": "<email>\nTimestamp - {{74.`0`}}\nSubject -{{74.`2`}}\nText - {{74.`3`}}\n</email>\n"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 3900,
+                    "y": 0
+                },
+                "restore": {
+                    "extra": {
+                        "feeder": {
+                            "label": "Google Sheets - Search Rows [74]"
+                        }
+                    },
+                    "parameters": {
+                        "rowSeparator": {
+                            "label": "Empty"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "rowSeparator",
+                        "type": "select",
+                        "label": "Row separator",
+                        "validate": {
+                            "enum": [
+                                "\n",
+                                "\t",
+                                "other"
+                            ]
+                        }
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "value",
+                        "type": "text",
+                        "label": "Text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 76,
+            "module": "ai-agent:RunAnAIAgent",
+            "version": 0,
+            "parameters": {},
+            "mapper": {
+                "agent": "0408e703-bf23-47b8-9903-fc5405ec68f8",
+                "threadID": "",
+                "additionalSystemPrompt": "",
+                "messages": [
+                    "<standup_updates>\n{{23.array}}\n</standup_updates>\n",
+                    "<asana_tasks_details>\n{{54.text}}\n</asana_tasks_details>\n",
+                    "<mail_log>\n{{75.text}}\n</mail_log>\n",
+                    "<week_range>\n{{formatDate(setDay(addDays(now; -7); 2); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}} to {{formatDate(setDay(now; 1); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}\n</week_range>"
+                ],
+                "timeout": "",
+                "outputType": ""
+            },
+            "metadata": {
+                "designer": {
+                    "x": 4200,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "agent": {
+                            "label": "Assistant Manager in Tech"
+                        },
+                        "messages": {
+                            "mode": "chose",
+                            "items": [
+                                null,
+                                null,
+                                null,
+                                null
+                            ]
+                        },
+                        "outputType": {
+                            "label": "Empty"
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "name": "agent",
+                        "type": "aiagent",
+                        "label": "Agent",
+                        "required": true
+                    },
+                    {
+                        "name": "threadID",
+                        "type": "text",
+                        "label": "Thread ID"
+                    },
+                    {
+                        "name": "additionalSystemPrompt",
+                        "type": "text",
+                        "label": "Additional system instructions"
+                    },
+                    {
+                        "name": "messages",
+                        "type": "array",
+                        "label": "Messages",
+                        "spec": {
+                            "label": "Message",
+                            "type": "text",
+                            "name": "value"
+                        }
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "number",
+                        "label": "Timeout",
+                        "validate": {
+                            "min": 120,
+                            "max": 600
+                        }
+                    },
+                    {
+                        "name": "outputType",
+                        "type": "select",
+                        "label": "Output schema",
+                        "validate": {
+                            "enum": [
+                                "text",
+                                "make-schema"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "id": 77,
+            "module": "regexp:Parser",
+            "version": 1,
+            "parameters": {
+                "global": true,
+                "pattern": "\\`\\`\\`html\\n([\\s\\S]*?)\\`\\`\\`",
+                "multiline": true,
+                "sensitive": true,
+                "singleline": false,
+                "continueWhenNoRes": false,
+                "ignoreInfiniteLoopsWhenGlobal": false
+            },
+            "mapper": {
+                "text": "{{76.response}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 4500,
+                    "y": 0
+                },
+                "restore": {},
+                "parameters": [
+                    {
+                        "name": "pattern",
+                        "type": "text",
+                        "label": "Pattern",
+                        "required": true
+                    },
+                    {
+                        "name": "global",
+                        "type": "boolean",
+                        "label": "Global match",
+                        "required": true
+                    },
+                    {
+                        "name": "sensitive",
+                        "type": "boolean",
+                        "label": "Case sensitive",
+                        "required": true
+                    },
+                    {
+                        "name": "multiline",
+                        "type": "boolean",
+                        "label": "Multiline",
+                        "required": true
+                    },
+                    {
+                        "name": "singleline",
+                        "type": "boolean",
+                        "label": "Singleline",
+                        "required": true
+                    },
+                    {
+                        "name": "continueWhenNoRes",
+                        "type": "boolean",
+                        "label": "Continue the execution of the route even if the module finds no matches",
+                        "required": true
+                    },
+                    {
+                        "name": "ignoreInfiniteLoopsWhenGlobal",
+                        "type": "boolean",
+                        "label": "Ignore errors when there is an infinite search loop",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "text",
+                        "type": "text",
+                        "label": "Text"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "$1",
+                        "type": "text",
+                        "label": "$1"
+                    },
+                    {
+                        "name": "i",
+                        "type": "uinteger",
+                        "label": "i"
+                    },
+                    {
+                        "name": "__IMTMATCH__",
+                        "type": "any",
+                        "label": "Fallback Match"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 16,
+            "module": "microsoft-email:createAndSendAMessage",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 11563339
+            },
+            "mapper": {
+                "content": "<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { \n    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; \n    max-width: 1200px; \n    margin: 0 auto; \n    padding: 20px; \n    line-height: 1.6; \n    color: #333;\n    background-color: #fafafa;\n}\n\n.header {\n    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n    color: white;\n    padding: 25px;\n    border-radius: 8px;\n    margin-bottom: 30px;\n    box-shadow: 0 4px 6px rgba(0,0,0,0.1);\n}\n\n.header h2 {\n    margin: 0;\n    font-size: 28px;\n    font-weight: 600;\n}\n\n.exec-summary {\n    background: white;\n    padding: 25px;\n    border-radius: 8px;\n    margin-bottom: 25px;\n    box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n    border-left: 4px solid #667eea;\n}\n\n.section {\n    background: white;\n    margin-bottom: 25px;\n    border-radius: 8px;\n    overflow: hidden;\n    box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n}\n\n.section-header {\n    background: #f8f9fa;\n    padding: 15px 25px;\n    border-bottom: 2px solid #e9ecef;\n    font-weight: 600;\n    font-size: 18px;\n    color: #495057;\n}\n\n.section-content {\n    padding: 20px 25px;\n}\n\ntable { \n    width: 100%; \n    border-collapse: collapse; \n    margin: 15px 0;\n    background: white;\n}\n\nth { \n    background: #343a40;\n    color: white;\n    padding: 12px 15px;\n    text-align: left;\n    font-weight: 600;\n    font-size: 14px;\n    border: 1px solid #dee2e6;\n}\n\ntd { \n    padding: 12px 15px;\n    border: 1px solid #dee2e6;\n    vertical-align: top;\n}\n\ntr:nth-child(even) td {\n    background-color: #f8f9fa;\n}\n\ntr:hover td {\n    background-color: #e3f2fd;\n}\n\n.metrics-box {\n    background: #e8f5e8;\n    border: 1px solid #4caf50;\n    border-radius: 6px;\n    padding: 15px;\n    margin: 15px 0;\n    font-weight: 600;\n}\n\n.risk-item {\n    background: #ffebee;\n    border-left: 4px solid #f44336;\n    padding: 12px 15px;\n    margin: 8px 0;\n    border-radius: 0 4px 4px 0;\n}\n\n.win-item {\n    background: #e8f5e8;\n    border-left: 4px solid #4caf50;\n    padding: 12px 15px;\n    margin: 8px 0;\n    border-radius: 0 4px 4px 0;\n}\n\n.status-completed { \n    background: #4caf50; \n    color: white; \n    padding: 4px 8px; \n    border-radius: 12px; \n    font-size: 12px; \n    font-weight: 600;\n    display: inline-block;\n}\n\n.status-progress { \n    background: #ff9800; \n    color: white; \n    padding: 4px 8px; \n    border-radius: 12px; \n    font-size: 12px; \n    font-weight: 600;\n    display: inline-block;\n}\n\n.status-risk { \n    background: #f44336; \n    color: white; \n    padding: 4px 8px; \n    border-radius: 12px; \n    font-size: 12px; \n    font-weight: 600;\n    display: inline-block;\n}\n\na { \n    color: #1976d2; \n    text-decoration: none; \n    font-weight: 500;\n}\n\na:hover { \n    text-decoration: underline; \n    color: #0d47a1;\n}\n\n.person-section {\n    border-left: 4px solid #2196f3;\n    padding-left: 20px;\n    margin: 20px 0;\n}\n\n.coaching-focus {\n    background: #fff3e0;\n    border: 1px solid #ff9800;\n    border-radius: 6px;\n    padding: 15px;\n    margin: 10px 0;\n}\n\nul li {\n    margin: 8px 0;\n}\n\n.data-gap {\n    font-style: italic;\n    color: #666;\n    background: #f5f5f5;\n    padding: 8px 12px;\n    border-radius: 4px;\n    margin: 5px 0;\n}\n\nh3, h4 {\n    margin-top: 0;\n}\n\np {\n    margin: 10px 0;\n}\n</style>\n</head>\n<body>\n{{77.`$1`}}\n</body>\n</html>",
+                "subject": "Status Report - {{formatDate(setDay(now; 2); \"YYYY-MM-DD\"; \"Asia/Kolkata\")}}",
+                "contentType": "html",
+                "toRecipients": [
+                    {
+                        "name": "Susmit",
+                        "address": "susmit.vengurlekar.tech@gmail.com"
+                    }
+                ],
+                "singleValueExtendedProperties": {}
+            },
+            "metadata": {
+                "designer": {
+                    "x": 4800,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "mode": "chose"
+                        },
+                        "replyTo": {
+                            "mode": "chose"
+                        },
+                        "importance": {
+                            "mode": "chose",
+                            "label": "Empty"
+                        },
+                        "attachments": {
+                            "mode": "chose"
+                        },
+                        "contentType": {
+                            "mode": "chose",
+                            "label": "HTML"
+                        },
+                        "ccRecipients": {
+                            "mode": "chose"
+                        },
+                        "toRecipients": {
+                            "mode": "chose",
+                            "items": [
+                                null
+                            ]
+                        },
+                        "bccRecipients": {
+                            "mode": "chose"
+                        },
+                        "internetMessageHeaders": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "azure"
+                            },
+                            "label": "DataShaw (Susmit Vengurlekar <susmit.dev@outlook.com>)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:azure",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "subject",
+                        "type": "text",
+                        "label": "Subject",
+                        "required": true
+                    },
+                    {
+                        "name": "contentType",
+                        "type": "select",
+                        "label": "Body Content Type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "html",
+                                "text"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Body Content",
+                        "required": true
+                    },
+                    {
+                        "name": "importance",
+                        "type": "select",
+                        "label": "Importance",
+                        "validate": {
+                            "enum": [
+                                "Low",
+                                "Normal",
+                                "High"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "toRecipients",
+                        "spec": [
+                            {
+                                "name": "address",
+                                "type": "email",
+                                "label": "Email Address",
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "To Recipients",
+                        "required": true
+                    },
+                    {
+                        "name": "from",
+                        "spec": [
+                            {
+                                "name": "address",
+                                "type": "email",
+                                "label": "Email Address",
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "From",
+                        "validate": {
+                            "maxItems": 1
+                        }
+                    },
+                    {
+                        "name": "ccRecipients",
+                        "spec": [
+                            {
+                                "name": "address",
+                                "type": "email",
+                                "label": "Email Address",
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "CC Recipients"
+                    },
+                    {
+                        "name": "bccRecipients",
+                        "spec": [
+                            {
+                                "name": "address",
+                                "type": "email",
+                                "label": "Email Address",
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Bcc Recipients"
+                    },
+                    {
+                        "name": "replyTo",
+                        "spec": [
+                            {
+                                "name": "address",
+                                "type": "email",
+                                "label": "Email Address",
+                                "required": true
+                            },
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Reply To"
+                    },
+                    {
+                        "name": "attachments",
+                        "spec": [
+                            {
+                                "name": "filename",
+                                "type": "filename",
+                                "label": "File Name",
+                                "required": true,
+                                "semantic": "file:name"
+                            },
+                            {
+                                "name": "data",
+                                "type": "buffer",
+                                "label": "Data",
+                                "required": true,
+                                "semantic": "file:data"
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Attachments"
+                    },
+                    {
+                        "name": "internetMessageHeaders",
+                        "spec": [
+                            {
+                                "name": "name",
+                                "type": "text",
+                                "label": "Name",
+                                "required": true
+                            },
+                            {
+                                "name": "value",
+                                "type": "text",
+                                "label": "Value",
+                                "required": true
+                            }
+                        ],
+                        "type": "array",
+                        "label": "Internet Message Headers"
+                    },
+                    {
+                        "name": "singleValueExtendedProperties",
+                        "spec": [
+                            {
+                                "name": "sensitivityLabel",
+                                "type": "text",
+                                "label": "Sensitivity Label"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Extended MAPI Properties"
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu2.make.com",
+        "notes": []
+    }
+}
