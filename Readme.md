@@ -1,5 +1,7 @@
 # Assistant Manager in Tech
 
+Demo Link - https://youtu.be/TGOZohOZOa0
+
 ## Overview
 Assistant Manager in Tech (Amit) is an AI workflow that generates weekly summaries for an engineering manager.
 
